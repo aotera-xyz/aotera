@@ -14,7 +14,7 @@ export default function TokenPage() {
   const chart = chartUrl(BRAND.ca);
   return (
     <>
-      <PageHead label="Token" title={`${BRAND.symbol}, the community token.`} lead={`Token name ${BRAND.tokenName}, ticker ${BRAND.symbol}, on ${CHAIN.name} (gas ETH). Launchpad: TBA.`} />
+      <PageHead label="Token" title={`${BRAND.symbol}, the community token.`} lead={`Token name ${BRAND.tokenName}, ticker ${BRAND.symbol}, on ${CHAIN.name} (gas ETH). Launchpad: ${TOKEN.isLive ? "Pons" : "TBA"}.`} />
       <div className="wrap-wide grid max-w-[980px] gap-6 pb-28">
         <div className="card card-pad grid gap-4">
           <div className="flex items-center gap-4">

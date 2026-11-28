@@ -107,7 +107,7 @@ Robinhood Chain, chain id 4663, gas in ETH, RPC `https://rpc.mainnet.chain.robin
 
 ## Token
 
-$AOTERA is a community token. Its contract address is TBA. The studio, the ledger and every check work without it. Token features (extra quota, many sets at once, deeper reports) are a Concept and not built.
+$AOTERA is a community token. Its contract address is `0xffe7669fa7fefa0639aa3ea93aec4e8d3e86cfbd` (launched on Pons, https://aotera.xyz/token). The studio, the ledger and every check work without it. Token features (extra quota, many sets at once, deeper reports) are a Concept and not built.
 
 ## Deploy your own
 

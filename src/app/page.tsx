@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { MarkGlyph } from "@/components/site/Mark";
 import { Words } from "@/components/site/Words";
 import { Spark } from "@/components/studio/Charts";
-import { BRAND, CHAIN } from "@/config/brand";
+import { BRAND, CHAIN, TOKEN } from "@/config/brand";
 import { ledgerLive } from "@/config/contracts";
 import { buildPath, PRESET_SCENARIOS } from "@/lib/model/paths";
 import { appLd, faqLd, HOME_DESCRIPTION, HOME_TITLE, pageMeta } from "@/lib/seo";
@@ -68,7 +68,7 @@ const FAQ = [
   { q: "Where do the prices come from?", a: `Chainlink price feeds on ${CHAIN.name}: the entry price is the newest round of the feed you pick, and the history replay uses one round per day. Each shows its round id and age. Equity feeds follow US market hours.` },
   { q: "Who makes the decisions in a scenario?", a: "A rule-based agent: fixed code (R1 to R6) that applies the rules you set. No language model decides anything, and the agent never signs for you." },
   { q: "What does publishing a set prove?", a: `That these exact results existed for these exact inputs at that block. Anyone can rebuild them from the inputs text, verify one scenario against the root on chain, and dispute the set if a scenario's numbers do not follow from its own fields or from the Chainlink rounds it cites. It does not prove the model is right about the future.${ledgerLive() ? "" : " The ledger contract is not deployed yet, so no set has been published so far."}` },
-  { q: `Do I need ${BRAND.symbol}?`, a: `No. The studio, the ledger and every check work without it. Token features (extra quota, many sets at once, deeper reports) are a Concept. The contract address is TBA.` },
+  { q: `Do I need ${BRAND.symbol}?`, a: `No. The studio, the ledger and every check work without it. Token features (extra quota, many sets at once, deeper reports) are a Concept. ${TOKEN.isLive ? `The contract address is ${BRAND.ca} (Pons launchpad).` : "The contract address is TBA."}` },
 ];
 
 export default function Home() {
