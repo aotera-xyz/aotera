@@ -6,6 +6,7 @@ import { MarkGlyph } from "@/components/site/Mark";
 import { Words } from "@/components/site/Words";
 import { Spark } from "@/components/studio/Charts";
 import { BRAND, CHAIN } from "@/config/brand";
+import { ledgerLive } from "@/config/contracts";
 import { buildPath, PRESET_SCENARIOS } from "@/lib/model/paths";
 import { appLd, faqLd, HOME_DESCRIPTION, HOME_TITLE, pageMeta } from "@/lib/seo";
 
@@ -33,7 +34,9 @@ const STEPS = [
   {
     n: "STEP 3",
     t: "Read why, then commit it",
-    d: "Every row opens its decision log, premium and time decay. Publish the set as a Merkle root so the results cannot be swapped after the fact.",
+    d: ledgerLive()
+      ? "Every row opens its decision log, premium and time decay. Publish the set as a Merkle root so the results cannot be swapped after the fact."
+      : "Every row opens its decision log, premium and time decay. Download the set file and check it on the ledger page; publishing it as a Merkle root opens once the ledger contract is deployed.",
     icon: "M6 4h9l3 3v13H6zM9 11h6M9 15h4",
   },
 ];
@@ -42,7 +45,12 @@ const FEATURES = [
   { t: "A rule behind every decision", d: "R1 to R6 are plain code: volatility cap, premium budget, strike, size, early sale of the put, expiry. Each log line shows the rule, its inputs and the cash it moved." },
   { t: "Costs split, not blended", d: "Premium paid or received, the part that is time value, what the put paid out and what the call owed, per path. Time decay is drawn, not hidden in a total." },
   { t: "Real prices where they exist", d: `Entry prices and the history replay come from Chainlink rounds on ${CHAIN.name}, each with its round id and age. Constructed paths are labelled as shapes, not forecasts.` },
-  { t: "Results anyone can recompute", d: "A published set carries its full inputs text. The ledger contract recomputes any scenario's arithmetic and the Chainlink rounds it cites, and lets anyone dispute a set that does not add up." },
+  {
+    t: "Results anyone can recompute",
+    d: ledgerLive()
+      ? "A published set carries its full inputs text. The ledger contract recomputes any scenario's arithmetic and the Chainlink rounds it cites, and lets anyone dispute a set that does not add up."
+      : "A set carries its full inputs text, and its downloaded file is rebuilt and checked in your browser today. Once the ledger contract is deployed, it recomputes any scenario's arithmetic and the Chainlink rounds it cites on chain, and lets anyone dispute a set that does not add up.",
+  },
 ];
 
 const ROAD = [
@@ -59,7 +67,7 @@ const FAQ = [
   { q: "Where do the premiums come from?", a: "A Black-Scholes model (European options, no dividends) with inputs you can see and edit: volatility and where it came from, the rate and the days to expiry. They are modelled numbers, not market quotes." },
   { q: "Where do the prices come from?", a: `Chainlink price feeds on ${CHAIN.name}: the entry price is the newest round of the feed you pick, and the history replay uses one round per day. Each shows its round id and age. Equity feeds follow US market hours.` },
   { q: "Who makes the decisions in a scenario?", a: "A rule-based agent: fixed code (R1 to R6) that applies the rules you set. No language model decides anything, and the agent never signs for you." },
-  { q: "What does publishing a set prove?", a: "That these exact results existed for these exact inputs at that block. Anyone can rebuild them from the inputs text, verify one scenario against the root on chain, and dispute the set if a scenario's numbers do not follow from its own fields or from the Chainlink rounds it cites. It does not prove the model is right about the future." },
+  { q: "What does publishing a set prove?", a: `That these exact results existed for these exact inputs at that block. Anyone can rebuild them from the inputs text, verify one scenario against the root on chain, and dispute the set if a scenario's numbers do not follow from its own fields or from the Chainlink rounds it cites. It does not prove the model is right about the future.${ledgerLive() ? "" : " The ledger contract is not deployed yet, so no set has been published so far."}` },
   { q: `Do I need ${BRAND.symbol}?`, a: `No. The studio, the ledger and every check work without it. Token features (extra quota, many sets at once, deeper reports) are a Concept. The contract address is TBA.` },
 ];
 
@@ -270,9 +278,11 @@ export default function Home() {
           ))}
         </div>
         <div className="wrap py-20 text-center" data-rise="">
-          <h3 className="t-h2 m-0 text-[clamp(28px,3vw,40px)]">Check a published set yourself</h3>
+          <h3 className="t-h2 m-0 text-[clamp(28px,3vw,40px)]">{ledgerLive() ? "Check a published set yourself" : "Check a set yourself"}</h3>
           <p className="mx-auto mt-4 max-w-[520px] text-[14px] text-[rgba(255,255,255,.9)]">
-            Pick any scenario of any published set and the ledger contract recomputes it on {CHAIN.name}. If its numbers do not add up, anyone can mark the set disputed.
+            {ledgerLive()
+              ? `Pick any scenario of any published set and the ledger contract recomputes it on ${CHAIN.name}. If its numbers do not add up, anyone can mark the set disputed.`
+              : `Download a set from the studio and the ledger page rebuilds it and checks every scenario in your browser. The ledger contract is not deployed yet; once it is, it recomputes published scenarios on ${CHAIN.name} and anyone can mark a set disputed.`}
           </p>
           <div className="mt-8">
             <Link className="btn btn-black" href="/sets">

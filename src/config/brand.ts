@@ -8,9 +8,9 @@ const CA: string = "TBA";
 /**
  * True once the domain points at this deployment. While false, the production *.vercel.app host is served as is (kept
  * out of search with noindex) instead of redirecting to a domain that does not serve the site.
- * DNS 28 Nov 2026 (DoH): aotera.xyz has no NS or A record yet.
+ * 28 Nov 2026: aotera.xyz serves this deployment on Vercel (www redirects to the apex).
  */
-export const DOMAIN_LIVE = false;
+export const DOMAIN_LIVE = true;
 
 export const isAddress = (v: string): v is `0x${string}` => /^0x[0-9a-fA-F]{40}$/.test(v);
 
@@ -22,7 +22,7 @@ const SLUG = "aotera";
 const TICKER = "AOTERA";
 const DOMAIN = "aotera.xyz";
 /** X account of the project (the owner's handle, exactly as written in the order). */
-const X_HANDLE = "aotera";
+const X_HANDLE = "aoteraxyz";
 
 export const BRAND = {
   name: NAME,
@@ -41,9 +41,10 @@ export const BRAND = {
   chainName: "Robinhood Chain",
   description: `${NAME} runs one options strategy (protective put, covered call or collar) across many price paths side by side: crash, slide, chop, rally, a custom move and a replay of the last weeks of real Chainlink prices on Robinhood Chain. Each path shows the result next to simply holding, the modelled premium and its time decay, and the rule that made every decision. Premiums come from a Black-Scholes model with inputs you can see and edit; they are not market quotes. Simulation only: no funds move.`,
   x: `https://x.com/${X_HANDLE}`,
-  xHandle: `@${X_HANDLE}`,
+  hasX: X_HANDLE.length > 0,
+  xHandle: X_HANDLE ? `@${X_HANDLE}` : "",
   // Public source repository: none yet (link hidden until set).
-  github: "https://github.com/",
+  github: "https://github.com/aotera-xyz/aotera",
   ca: CA,
 } as const;
 

@@ -15,7 +15,7 @@ import { useWallet } from "@/components/wallet/WalletProvider";
 import { useWalletModal } from "@/components/wallet/WalletButton";
 import { LineChart, Spark } from "@/components/studio/Charts";
 import { ageText, e8, money, pct, signed, tone } from "@/components/studio/fmt";
-import { fetchHistory, historySpec, presetInputs, useFeeds, type FeedRow, type HistoryAnswer } from "@/components/studio/useMarket";
+import { fetchHistory, historySpec, presetInputs, useFeeds, withHistory, type FeedRow, type HistoryAnswer } from "@/components/studio/useMarket";
 
 /*
  * The scenario matrix (core object = a SCENARIO SET). One strategy and one rule-based agent run across every path at once;
@@ -77,8 +77,8 @@ export function Studio() {
         setHist(h);
         setDraft((d) => {
           if (!d || d.underlying.feed !== feed.feed.toLowerCase() || d.days !== h.days) return d;
-          const next: SetInputs = { ...d, scenarios: [...d.scenarios.filter((s) => s.kind !== "history"), historySpec(h)] };
-          if (d.vol.source === "realized" || !touchedVolRef.current) next.vol = h.vol ? { source: "realized", pct: Math.round(h.vol.pct * 10) / 10, window: h.days } : d.vol;
+          // Same helper as the home page (studioDefault), so the untouched default shows the same numbers there and here.
+          const next = withHistory(d, h, d.vol.source === "realized" || !touchedVolRef.current);
           if (!touchedAnyRef.current) doRun(next);
           return next;
         });

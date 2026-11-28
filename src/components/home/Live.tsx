@@ -7,7 +7,7 @@ import { ledgerLive } from "@/config/contracts";
 import { useChain } from "@/components/site/useChain";
 import { Spark } from "@/components/studio/Charts";
 import { ageText, pct, signed, tone } from "@/components/studio/fmt";
-import { presetInputs, useFeeds } from "@/components/studio/useMarket";
+import { fetchHistory, studioDefault, useFeeds, type HistoryAnswer } from "@/components/studio/useMarket";
 import { STRATEGY_LABEL, runSet } from "@/lib/model/engine";
 
 /* Live pieces of the home page. Every number is read from Robinhood Chain or computed from such a read in this browser. */
@@ -65,16 +65,45 @@ export function LiveStrip() {
   );
 }
 
+/* One history read per newest round, shared by the hero and the table. */
+const histCache = new Map<string, Promise<HistoryAnswer | null>>();
+function ethHistory(round: string) {
+  let p = histCache.get(round);
+  if (!p) {
+    p = fetchHistory("eth", 30).catch(() => null);
+    histCache.set(round, p);
+  }
+  return p;
+}
+
+/** Today's studio default (same inputs, same realized volatility), so home and /studio show the same numbers. */
 function useHomeSet() {
   const { feeds, error } = useFeeds();
+  const eth = feeds?.find((f) => f.id === "eth") ?? null;
+  const [hist, setHist] = useState<{ round: string; h: HistoryAnswer | null } | null>(null);
+  useEffect(() => {
+    if (!eth) return;
+    let dead = false;
+    ethHistory(eth.roundId).then((h) => !dead && setHist({ round: eth.roundId, h }));
+    return () => {
+      dead = true;
+    };
+  }, [eth?.roundId]); // eslint-disable-line react-hooks/exhaustive-deps
   return useMemo(() => {
     if (!feeds && !error) return null;
+    // Wait for the history read (it fails soft to null), so the first numbers shown are already the studio's.
+    if (eth && !hist) return null;
     try {
-      return runSet(presetInputs(feeds?.find((f) => f.id === "eth") ?? null, null));
+      return runSet(studioDefault(eth, hist?.h ?? null));
     } catch {
       return null;
     }
-  }, [feeds, error]);
+  }, [feeds, error, eth, hist]);
+}
+
+/** How the volatility of a set was chosen, in words shown next to its numbers. */
+function volText(v: { source: string; pct: number; window?: number }) {
+  return v.source === "realized" ? `volatility ${v.pct} % realized over ${v.window} days of Chainlink rounds` : `sample volatility ${v.pct} %, set by hand`;
 }
 
 /** The app frame that rises over the fold: a real (small) scenario matrix for ETH, computed now. */
@@ -90,7 +119,7 @@ export function HeroPreview() {
         <span className="hidden sm:inline">{set && !set.inputs.underlying.feed ? "Sample data" : "entry = newest Chainlink round · simulated"}</span>
       </div>
       <div className="grid gap-px bg-[var(--line)] sm:grid-cols-3">
-        {(set?.scenarios ?? []).map((s) => (
+        {(set?.scenarios ?? []).filter((s) => s.spec.kind !== "history").map((s) => (
           <div key={s.spec.id} className="bg-[#120c07] p-4">
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-[13px]">{s.spec.label}</span>
@@ -111,6 +140,11 @@ export function HeroPreview() {
         ))}
         {!set ? <div className="bg-[#120c07] p-6 text-[13px] text-[var(--muted)] sm:col-span-3">Reading the newest ETH / USD round…</div> : null}
       </div>
+      {set ? (
+        <p className="m-0 border-t border-[var(--line)] px-4 py-2 text-[11.5px] text-[var(--muted)]" data-testid="hero-vol">
+          {set.inputs.vol.source === "realized" ? "Same inputs as the studio default: " : "Inputs: "}${set.inputs.capitalUsd.toLocaleString("en-US")} virtual, put {set.inputs.rules.putOtmPct} % below entry, {volText(set.inputs.vol)}.
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -151,7 +185,7 @@ export function LiveTable() {
       </div>
       <p className="m-0 px-4 py-4 text-[12px] text-[var(--faint)]">
         ${set.inputs.capitalUsd.toLocaleString("en-US")} virtual in {set.inputs.underlying.label}, put {set.inputs.rules.putOtmPct} % below entry, {set.inputs.days} days, volatility{" "}
-        {set.inputs.vol.pct} % (set by hand here; the studio uses realized volatility from Chainlink history), rate {set.inputs.ratePct} %. Entry price ={" "}
+        {set.inputs.vol.source === "realized" ? `${set.inputs.vol.pct} % (realized over the last ${set.inputs.vol.window} days of Chainlink rounds, the same inputs the studio opens with)` : `${set.inputs.vol.pct} % (sample, set by hand: the price history could not be read just now)`}, rate {set.inputs.ratePct} %. Entry price ={" "}
         {set.inputs.underlying.feed ? `Chainlink round ${set.inputs.underlying.anchorRound}` : "sample data"}. Simulated, not future results.{" "}
         <Link className="link" href="/studio">
           Change any of it in the studio
