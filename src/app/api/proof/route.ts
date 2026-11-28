@@ -19,10 +19,11 @@ export async function GET(request: Request) {
   return ok(
     {
       site: BRAND.domain,
+      source: { repository: BRAND.github, x: BRAND.x },
       chain: { id: snap?.chainId ?? null, expected: CHAIN.id, name: CHAIN.name, latestBlock: snap?.block ?? null, blockTime: snap?.time ?? null, explorer: CHAIN.explorer },
       contracts: {
         [CONTRACT_NAME]: ledgerLive()
-          ? { address: CONTRACTS.ledger, deployBlock: CONTRACTS.block, creationTx: CONTRACTS.tx, hasCode: snap?.ledgerCode ?? null, creationSha256: artifacts.contracts.AoteraScenarioLedger.sha256 }
+          ? { address: CONTRACTS.ledger, deployBlock: CONTRACTS.block, creationTx: CONTRACTS.tx, hasCode: snap?.ledgerCode ?? null, runtimeMatchesBuild: snap?.ledgerRuntimeMatch ?? null, explorer: `${CHAIN.explorer}/address/${CONTRACTS.ledger}?tab=contract`, creationSha256: artifacts.contracts.AoteraScenarioLedger.sha256 }
           : { address: null, status: "not deployed yet", creationSha256: artifacts.contracts.AoteraScenarioLedger.sha256 },
         token: BRAND.ca,
       },

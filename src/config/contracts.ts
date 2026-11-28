@@ -1,8 +1,7 @@
 import { isAddress } from "@/config/brand";
 
 /*
- * Aotera's own contract on Robinhood Chain (chain 4663). NOT DEPLOYED YET: the owner deploys it from /deploy (localhost only),
- * then writes the address, block and creation tx below. Check it yourself afterwards:
+ * Aotera's own contract on Robinhood Chain (chain 4663), deployed 28 Nov 2026 and verified on Blockscout. Check it yourself:
  *   npm run verify-deployment -- --ledger <address> --ledger-tx <tx>
  *   ledger  AoteraScenarioLedger (+ internal libraries AoteraMerkle and AoteraPayoff, inlined): scenario sets published as a
  *           Merkle root plus their full inputs text; anyone verifies one scenario with a proof (arithmetic and cited Chainlink
@@ -10,11 +9,11 @@ import { isAddress } from "@/config/brand";
  * The studio works without it (every scenario, chart and decision log is computed in the browser).
  */
 const DEPLOYED = {
-  ledger: "TBA",
+  ledger: "0x18a4c6254ba617f0e90c0321021cdd7c76a907d7",
   /** Block of the deployment transaction (log scans start here). */
-  block: 0,
+  block: 124873962,
   /** Creation transaction. */
-  tx: "",
+  tx: "0x9034c0366453c8ee0d8af4e5cecc20360626a81d43ec937132ce5afe0e5f39ec",
 };
 
 /**

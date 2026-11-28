@@ -4,6 +4,7 @@ import { ETH_USD_FEED } from "@/config/feeds";
 import { CONTRACTS, ledgerLive } from "@/config/contracts";
 import { FEED_ABI } from "@/lib/abi";
 import { rpcBatch } from "@/lib/server/chainread";
+import artifacts from "@/lib/contracts/artifacts.json";
 
 /* Light live facts for every page: head block and its time, gas price, Chainlink ETH/USD, and whether the ledger has code. */
 
@@ -14,6 +15,8 @@ export type ChainSnapshot = {
   gasPriceWei: string | null;
   ethUsd: { price: number; updatedAt: number; feed: string; roundId: string } | null;
   ledgerCode: boolean | null;
+  /** The ledger's deployed bytecode equals this build's runtime code byte for byte (no immutables to mask). */
+  ledgerRuntimeMatch: boolean | null;
   readAt: number;
 };
 
@@ -43,6 +46,10 @@ export async function readSnapshot(): Promise<ChainSnapshot> {
     gasPriceWei: typeof r[1] === "string" ? BigInt(r[1]).toString() : null,
     ethUsd,
     ledgerCode: ledgerLive() ? typeof r[4] === "string" && r[4].length > 2 : null,
+    ledgerRuntimeMatch:
+      ledgerLive() && typeof r[4] === "string" && r[4].length > 2
+        ? r[4].toLowerCase() === artifacts.contracts.AoteraScenarioLedger.runtime.toLowerCase()
+        : null,
     readAt: Date.now(),
   };
 }

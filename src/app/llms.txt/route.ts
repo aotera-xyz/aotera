@@ -17,7 +17,9 @@ export function GET() {
     `Prices (Chainlink, newest rounds): ${BRAND.url}/api/feeds`,
     `Daily history + realized volatility: ${BRAND.url}/api/history?id=eth&days=30`,
     `Published sets (events): ${BRAND.url}/api/sets`,
-    `${CONTRACT_NAME}: ${ledgerLive() ? CONTRACTS.ledger : "not deployed yet"}`,
+    `${CONTRACT_NAME}: ${ledgerLive() ? `${CONTRACTS.ledger} (block ${CONTRACTS.block}, source verified: ${CHAIN.explorer}/address/${CONTRACTS.ledger}?tab=contract)` : "not deployed yet"}`,
+    `Source code (MIT): ${BRAND.github}`,
+    `X: ${BRAND.x}`,
     `Token: ${BRAND.symbol} ${BRAND.ca === "TBA" ? "(contract address TBA; the studio never needs it)" : BRAND.ca}`,
   ];
   return new Response(lines.join("\n") + "\n", { headers: { "content-type": "text/plain; charset=utf-8" } });
